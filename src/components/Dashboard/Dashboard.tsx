@@ -1,6 +1,5 @@
-import {  useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 
 interface Ticket {
   id: number;
@@ -12,17 +11,27 @@ interface Ticket {
 export default function Dashboard() {
   const navigate = useNavigate();
 
-
   const [tickets] = useState<Ticket[]>(() => {
     const saved = localStorage.getItem("ticketapp_tickets");
     return saved ? (JSON.parse(saved) as Ticket[]) : [];
   });
 
-
   const totalTickets = tickets.length;
   const openTickets = tickets.filter((t) => t.status === "open").length;
   const inProgressTickets = tickets.filter((t) => t.status === "in_progress").length;
   const closedTickets = tickets.filter((t) => t.status === "closed").length;
+
+  const handleLogout = () => {
+    // Clear any user-related data from localStorage
+    localStorage.removeItem("ticketapp_user");
+    localStorage.removeItem("ticketapp_auth");
+    
+    // Alternatively, if you want to clear everything:
+    // localStorage.clear();
+    
+    // Navigate to login page or home page
+    navigate("/login"); // or navigate("/");
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
@@ -30,12 +39,20 @@ export default function Dashboard() {
         {/* Header */}
         <header className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-800">🎟️ Ticket Dashboard</h1>
-          <button
-            onClick={() => navigate("/tickets")}
-            className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition"
-          >
-            Manage Tickets
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => navigate("/tickets")}
+              className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition"
+            >
+              Manage Tickets
+            </button>
+            <button
+              onClick={handleLogout}
+              className="bg-gray-600 text-white px-5 py-2 rounded-lg hover:bg-gray-700 transition cursor-pointer"
+            >
+              Logout
+            </button>
+          </div>
         </header>
 
         {/* Stats Cards */}
